@@ -3,11 +3,11 @@
     "publishingInformation": {
       "locales": {
         "pt-BR": {
-          "name": "Modo Turbo",
+          "name": "Modo Gênio",
           "summary": "Respostas melhores usando inteligência artificial.",
-          "description": "Abra o Modo Turbo e faça perguntas em linguagem natural. Uma inteligência artificial escreve a resposta e a Alexa fala.",
+          "description": "Abra o Modo Gênio e faça perguntas em linguagem natural. Uma inteligência artificial escreve a resposta e a Alexa fala.",
           "examplePhrases": [
-            "Alexa, abrir modo turbo",
+            "Alexa, abrir modo gênio",
             "me diga uma receita rápida de bolo",
             "por que o céu é azul"
           ],

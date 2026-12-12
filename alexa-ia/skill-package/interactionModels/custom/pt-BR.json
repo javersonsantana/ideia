@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "modo turbo",
+      "invocationName": "modo gênio",
       "intents": [
         {
           "name": "PerguntaIntent",
@@ -241,7 +241,7 @@
             "obrigado",
             "valeu",
             "pode parar",
-            "desligar modo turbo"
+            "desligar modo gênio"
           ]
         },
         {

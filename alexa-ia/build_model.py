@@ -31,11 +31,11 @@ intents += [
                                                         "mais detalhes", "explique melhor", "conte mais"]},
     {"name": "AMAZON.HelpIntent", "samples": []},
     {"name": "AMAZON.CancelIntent", "samples": []},
-    {"name": "AMAZON.StopIntent", "samples": ["tchau", "obrigado", "valeu", "pode parar", "desligar modo turbo"]},
+    {"name": "AMAZON.StopIntent", "samples": ["tchau", "obrigado", "valeu", "pode parar", "desligar modo gênio"]},
     {"name": "AMAZON.NavigateHomeIntent", "samples": []},
     {"name": "AMAZON.FallbackIntent", "samples": []},
 ]
-model = {"interactionModel": {"languageModel": {"invocationName": "modo turbo", "intents": intents, "types": []}}}
+model = {"interactionModel": {"languageModel": {"invocationName": "modo gênio", "intents": intents, "types": []}}}
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skill-package", "interactionModels", "custom")
 os.makedirs(out, exist_ok=True)
