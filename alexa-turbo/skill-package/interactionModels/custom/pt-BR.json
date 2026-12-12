@@ -1,0 +1,259 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "modo turbo",
+      "intents": [
+        {
+          "name": "PerguntaIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "me diga {pergunta}",
+            "me fala {pergunta}",
+            "me conta {pergunta}",
+            "pergunta {pergunta}",
+            "responda {pergunta}",
+            "quero saber {pergunta}",
+            "eu quero saber {pergunta}",
+            "fale sobre {pergunta}",
+            "me fale sobre {pergunta}",
+            "pesquise {pergunta}",
+            "procure {pergunta}",
+            "me ajuda com {pergunta}",
+            "me ajude com {pergunta}",
+            "escreva {pergunta}",
+            "crie {pergunta}",
+            "faça {pergunta}",
+            "conte {pergunta}",
+            "me dá {pergunta}",
+            "me dê {pergunta}",
+            "sugira {pergunta}",
+            "calcule {pergunta}",
+            "resuma {pergunta}"
+          ]
+        },
+        {
+          "name": "OQueIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "o que {pergunta}",
+            "o que é {pergunta}",
+            "o que são {pergunta}",
+            "o que significa {pergunta}"
+          ]
+        },
+        {
+          "name": "ComoIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "como {pergunta}",
+            "como é {pergunta}",
+            "como faz {pergunta}",
+            "como fazer {pergunta}",
+            "como funciona {pergunta}"
+          ]
+        },
+        {
+          "name": "QuemIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quem {pergunta}",
+            "quem é {pergunta}",
+            "quem foi {pergunta}",
+            "quem são {pergunta}"
+          ]
+        },
+        {
+          "name": "QualIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "qual {pergunta}",
+            "qual é {pergunta}",
+            "qual a {pergunta}",
+            "qual o {pergunta}"
+          ]
+        },
+        {
+          "name": "QuaisIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quais {pergunta}",
+            "quais são {pergunta}",
+            "quais os {pergunta}",
+            "quais as {pergunta}"
+          ]
+        },
+        {
+          "name": "PorQueIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "por que {pergunta}",
+            "por quê {pergunta}",
+            "porque {pergunta}"
+          ]
+        },
+        {
+          "name": "QuandoIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quando {pergunta}",
+            "quando é {pergunta}",
+            "quando foi {pergunta}"
+          ]
+        },
+        {
+          "name": "OndeIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "onde {pergunta}",
+            "onde fica {pergunta}",
+            "onde é {pergunta}"
+          ]
+        },
+        {
+          "name": "QuantoIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quanto {pergunta}",
+            "quanto é {pergunta}",
+            "quanto custa {pergunta}",
+            "quanto tempo {pergunta}"
+          ]
+        },
+        {
+          "name": "QuantosIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quantos {pergunta}",
+            "quantas {pergunta}",
+            "quantos são {pergunta}"
+          ]
+        },
+        {
+          "name": "ExpliqueIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "explique {pergunta}",
+            "explica {pergunta}",
+            "me explica {pergunta}",
+            "me explique {pergunta}"
+          ]
+        },
+        {
+          "name": "TraduzaIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "traduza {pergunta}",
+            "traduz {pergunta}",
+            "como se diz {pergunta}"
+          ]
+        },
+        {
+          "name": "ContinueIntent",
+          "slots": [],
+          "samples": [
+            "continue",
+            "continua",
+            "fale mais",
+            "fala mais",
+            "e depois",
+            "mais detalhes",
+            "explique melhor",
+            "conte mais"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": [
+            "tchau",
+            "obrigado",
+            "valeu",
+            "pode parar",
+            "desligar modo turbo"
+          ]
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": []
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "pt-BR": {
+          "name": "Modo Turbo",
+          "summary": "Respostas melhores usando inteligência artificial.",
+          "description": "Abra o Modo Turbo e faça perguntas em linguagem natural. Uma inteligência artificial escreve a resposta e a Alexa fala.",
+          "examplePhrases": [
+            "Alexa, abrir modo turbo",
+            "me diga uma receita rápida de bolo",
+            "por que o céu é azul"
+          ],
+          "keywords": ["inteligência artificial", "assistente", "perguntas"]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["BR"],
+      "category": "KNOWLEDGE_AND_TRIVIA",
+      "distributionMode": "PRIVATE"
+    },
+    "apis": {
+      "custom": {}
+    },
+    "manifestVersion": "1.0"
+  }
+}
