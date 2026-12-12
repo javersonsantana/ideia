@@ -58,6 +58,7 @@ dos 6,5 segundos. Uma IA que falhou fica 10 minutos de fora para não atrasar as
 | Azure OpenAI | créditos da conta Microsoft | portal do Azure: recurso "Azure OpenAI", implantar um modelo, "Chaves e Ponto de Extremidade" |
 | Google Gemini | tem camada gratuita | Google AI Studio |
 | Groq | tem camada gratuita | painel do Groq |
+| Grok (xAI, do X) | paga por uso | console da xAI (a assinatura do X não inclui) |
 | OpenAI | paga por uso | painel da OpenAI (o ChatGPT Plus não inclui) |
 | Claude | paga por uso | painel da Anthropic |
 

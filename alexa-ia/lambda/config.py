@@ -29,12 +29,19 @@ PROVIDERS = [
         "endereco": "https://generativelanguage.googleapis.com/v1beta/openai",
         "modelo": "NOME_DO_MODELO",   # escolha um modelo rápido ("flash") da lista do AI Studio
     },
-    {   # Groq: tem camada gratuita e é bem rápido
+    {   # Groq (com Q, não é o Grok do X): tem camada gratuita e é bem rápido
         "nome": "o Groq",
         "tipo": "openai",
         "chave": "",
         "endereco": "https://api.groq.com/openai/v1",
         "modelo": "NOME_DO_MODELO",   # escolha um da lista do painel do Groq
+    },
+    {   # Grok, da xAI (a empresa do X): paga por uso; a assinatura do X não inclui a API
+        "nome": "o Grok",
+        "tipo": "openai",
+        "chave": "",
+        "endereco": "https://api.x.ai/v1",
+        "modelo": "NOME_DO_MODELO",   # escolha um modelo rápido da lista do console da xAI
     },
     {   # OpenAI direta: paga por uso (a assinatura do ChatGPT Plus não inclui)
         "nome": "o GPT da OpenAI",
