@@ -3,11 +3,11 @@
     "publishingInformation": {
       "locales": {
         "pt-BR": {
-          "name": "Modo Gênio",
+          "name": "Modo Inteligente",
           "summary": "Respostas melhores usando inteligência artificial.",
-          "description": "Abra o Modo Gênio e faça perguntas em linguagem natural. Uma inteligência artificial escreve a resposta e a Alexa fala.",
+          "description": "Abra o Modo Inteligente e faça perguntas em linguagem natural. Uma inteligência artificial escreve a resposta e a Alexa fala.",
           "examplePhrases": [
-            "Alexa, abrir modo gênio",
+            "Alexa, abrir modo inteligente",
             "me diga uma receita rápida de bolo",
             "por que o céu é azul"
           ],

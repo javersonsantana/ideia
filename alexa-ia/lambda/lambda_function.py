@@ -1,6 +1,6 @@
-"""Skill "Modo Gênio": a Alexa entende a pergunta e uma IA escreve a resposta.
+"""Skill "Modo Inteligente": a Alexa entende a pergunta e uma IA escreve a resposta.
 
-Fluxo: "Alexa, abrir modo gênio" -> a pessoa pergunta -> a skill manda a pergunta
+Fluxo: "Alexa, abrir modo inteligente" -> a pessoa pergunta -> a skill manda a pergunta
 (e o histórico da conversa) para a IA -> a Alexa fala a resposta e continua ouvindo.
 """
 import json
@@ -98,7 +98,7 @@ class LaunchHandler(AbstractRequestHandler):
         return is_request_type("LaunchRequest")(handler_input)
 
     def handle(self, handler_input):
-        speech = "Modo gênio ligado. O que você quer saber?"
+        speech = "Modo inteligente ligado. O que você quer saber?"
         return handler_input.response_builder.speak(speech).ask(HELP).response
 
 
@@ -138,7 +138,7 @@ class StopHandler(AbstractRequestHandler):
                 or is_intent_name("AMAZON.NavigateHomeIntent")(handler_input))
 
     def handle(self, handler_input):
-        return handler_input.response_builder.speak("Modo gênio desligado. Até mais!").set_should_end_session(True).response
+        return handler_input.response_builder.speak("Modo inteligente desligado. Até mais!").set_should_end_session(True).response
 
 
 class SessionEndedHandler(AbstractRequestHandler):

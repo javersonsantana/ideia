@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "modo gênio",
+      "invocationName": "modo inteligente",
       "intents": [
         {
           "name": "PerguntaIntent",
@@ -241,7 +241,7 @@
             "obrigado",
             "valeu",
             "pode parar",
-            "desligar modo gênio"
+            "desligar modo inteligente"
           ]
         },
         {
