@@ -1,9 +1,13 @@
 """Configuração das IAs que respondem pela Alexa.
 
 ATENÇÃO: este arquivo no GitHub fica só com os valores de exemplo abaixo.
-As chaves verdadeiras você cola apenas no editor de código do console da Alexa
-(aba "Code"). Nunca salve uma chave real em um repositório público.
+As chaves verdadeiras você cola apenas no editor de código da função no AWS Lambda.
+Nunca salve uma chave real em um repositório público.
 """
+
+# ID da sua skill (começa com "amzn1.ask.skill."), copiado do console da Alexa.
+# Com ele preenchido, o código recusa pedidos que não venham da sua skill.
+SKILL_ID = ""
 
 # Lista de IAs, na ordem de preferência. A skill tenta a primeira; se ela falhar
 # (sem crédito, limite estourado, chave errada, demorou demais), passa para a seguinte.

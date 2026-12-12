@@ -2,6 +2,9 @@
 
 Fluxo: "Alexa, abrir modo inteligente" -> a pessoa pergunta -> a skill manda a pergunta
 (e o histórico da conversa) para a IA -> a Alexa fala a resposta e continua ouvindo.
+
+Este arquivo não depende de nenhuma biblioteca externa: funciona colado direto em uma
+função AWS Lambda (Python), junto com o config.py.
 """
 import json
 import logging
@@ -9,10 +12,6 @@ import re
 import time
 import urllib.error
 import urllib.request
-
-from ask_sdk_core.dispatch_components import AbstractExceptionHandler, AbstractRequestHandler
-from ask_sdk_core.skill_builder import SkillBuilder
-from ask_sdk_core.utils import is_intent_name, is_request_type
 
 import config
 
@@ -101,18 +100,24 @@ def for_speech(text):
     return text.replace("&", " e ").replace("<", " ").replace("  ", " ").strip()
 
 
-def answer(handler_input, question):
+def speak(text, session, end=False, reprompt=REPROMPT):
+    """Monta a resposta no formato que a Alexa espera."""
+    response = {"outputSpeech": {"type": "SSML", "ssml": f"<speak>{text}</speak>"}, "shouldEndSession": end}
+    if not end:
+        response["reprompt"] = {"outputSpeech": {"type": "SSML", "ssml": f"<speak>{reprompt}</speak>"}}
+    return {"version": "1.0", "sessionAttributes": session, "response": response}
+
+
+def answer(session, question):
     """Responde uma pergunta guardando o histórico da conversa na sessão."""
-    session = handler_input.attributes_manager.session_attributes
     history = session.get("history", [])
     if not any(p.get("chave") for p in config.PROVIDERS):
-        speech = "Ainda não tem nenhuma inteligência artificial configurada. Coloque uma chave no arquivo de configuração da skill."
-        return handler_input.response_builder.speak(speech).set_should_end_session(True).response
+        return speak("Ainda não tem nenhuma inteligência artificial configurada. "
+                     "Coloque uma chave no arquivo de configuração da skill.", session, end=True)
     messages = [{"role": "system", "content": config.SYSTEM_PROMPT}, *history, {"role": "user", "content": question}]
     reply, name = ask_ai(messages)
     if not reply:
-        speech = "Nenhuma inteligência artificial conseguiu responder agora. Pode perguntar de novo?"
-        return handler_input.response_builder.speak(speech).ask(REPROMPT).response
+        return speak("Nenhuma inteligência artificial conseguiu responder agora. Pode perguntar de novo?", session)
     history += [{"role": "user", "content": question}, {"role": "assistant", "content": reply}]
     session["history"] = history[-2 * config.HISTORY_TURNS:]
     # diz qual IA respondeu: sempre, só quando muda, ou nunca
@@ -120,80 +125,47 @@ def answer(handler_input, question):
     if config.ANNOUNCE == "sempre" or (config.ANNOUNCE == "troca" and session.get("ia") != name):
         intro = f"Usando {name}. "
     session["ia"] = name
-    return handler_input.response_builder.speak(intro + for_speech(reply)).ask(REPROMPT).response
+    return speak(intro + for_speech(reply), session)
 
 
-class LaunchHandler(AbstractRequestHandler):
-    def can_handle(self, handler_input):
-        return is_request_type("LaunchRequest")(handler_input)
-
-    def handle(self, handler_input):
-        speech = "Modo inteligente ligado. O que você quer saber?"
-        return handler_input.response_builder.speak(speech).ask(HELP).response
-
-
-class QuestionHandler(AbstractRequestHandler):
-    def can_handle(self, handler_input):
-        req = handler_input.request_envelope.request
-        return is_request_type("IntentRequest")(handler_input) and req.intent.name in PREFIXES
-
-    def handle(self, handler_input):
-        intent = handler_input.request_envelope.request.intent
-        slot = (intent.slots or {}).get("pergunta")
-        said = (slot.value if slot and slot.value else "").strip()
-        if intent.name == "ContinueIntent":
-            said = "Continue e fale mais sobre isso."
-        if not said:
-            return handler_input.response_builder.speak(HELP).ask(HELP).response
-        question = (PREFIXES[intent.name] + " " + said).strip()
-        log.info("Pergunta: %s", question)
-        return answer(handler_input, question)
-
-
-class HelpHandler(AbstractRequestHandler):
-    def can_handle(self, handler_input):
-        return is_intent_name("AMAZON.HelpIntent")(handler_input) or is_intent_name("AMAZON.FallbackIntent")(handler_input)
-
-    def handle(self, handler_input):
-        speech = HELP
-        if is_intent_name("AMAZON.FallbackIntent")(handler_input):
-            speech = "Não peguei a pergunta. " + HELP
-        return handler_input.response_builder.speak(speech).ask(HELP).response
+def handle(event):
+    session = dict((event.get("session") or {}).get("attributes") or {})
+    req = event.get("request") or {}
+    kind = req.get("type")
+    if kind == "LaunchRequest":
+        return speak("Modo inteligente ligado. O que você quer saber?", session, reprompt=HELP)
+    if kind == "SessionEndedRequest":
+        return {"version": "1.0", "response": {}}
+    if kind != "IntentRequest":
+        return speak(HELP, session, reprompt=HELP)
+    intent = req.get("intent") or {}
+    name = intent.get("name", "")
+    if name in ("AMAZON.StopIntent", "AMAZON.CancelIntent", "AMAZON.NavigateHomeIntent"):
+        return speak("Modo inteligente desligado. Até mais!", session, end=True)
+    if name == "AMAZON.FallbackIntent":
+        return speak("Não peguei a pergunta. " + HELP, session, reprompt=HELP)
+    if name not in PREFIXES:   # inclui AMAZON.HelpIntent
+        return speak(HELP, session, reprompt=HELP)
+    said = (((intent.get("slots") or {}).get("pergunta") or {}).get("value") or "").strip()
+    if name == "ContinueIntent":
+        said = "Continue e fale mais sobre isso."
+    if not said:
+        return speak(HELP, session, reprompt=HELP)
+    question = (PREFIXES[name] + " " + said).strip()
+    log.info("Pergunta: %s", question)
+    return answer(session, question)
 
 
-class StopHandler(AbstractRequestHandler):
-    def can_handle(self, handler_input):
-        return (is_intent_name("AMAZON.CancelIntent")(handler_input)
-                or is_intent_name("AMAZON.StopIntent")(handler_input)
-                or is_intent_name("AMAZON.NavigateHomeIntent")(handler_input))
-
-    def handle(self, handler_input):
-        return handler_input.response_builder.speak("Modo inteligente desligado. Até mais!").set_should_end_session(True).response
-
-
-class SessionEndedHandler(AbstractRequestHandler):
-    def can_handle(self, handler_input):
-        return is_request_type("SessionEndedRequest")(handler_input)
-
-    def handle(self, handler_input):
-        return handler_input.response_builder.response
-
-
-class ErrorHandler(AbstractExceptionHandler):
-    def can_handle(self, handler_input, exception):
-        return True
-
-    def handle(self, handler_input, exception):
-        log.error("Erro na skill: %r", exception, exc_info=True)
-        speech = "Tive um problema aqui. Pode repetir a pergunta?"
-        return handler_input.response_builder.speak(speech).ask(REPROMPT).response
-
-
-sb = SkillBuilder()
-sb.add_request_handler(LaunchHandler())
-sb.add_request_handler(QuestionHandler())
-sb.add_request_handler(HelpHandler())
-sb.add_request_handler(StopHandler())
-sb.add_request_handler(SessionEndedHandler())
-sb.add_exception_handler(ErrorHandler())
-lambda_handler = sb.lambda_handler()
+def lambda_handler(event, context):
+    """Ponto de entrada do AWS Lambda."""
+    # Só aceita pedidos da sua skill, se o ID dela estiver preenchido no config.py.
+    app_id = (((event.get("session") or {}).get("application") or {}).get("applicationId")
+              or (((event.get("context") or {}).get("System") or {}).get("application") or {}).get("applicationId"))
+    if config.SKILL_ID and app_id != config.SKILL_ID:
+        log.error("Pedido de outra skill recusado: %s", app_id)
+        raise ValueError("skill não autorizada")
+    try:
+        return handle(event)
+    except Exception as e:
+        log.error("Erro na skill: %r", e, exc_info=True)
+        return speak("Tive um problema aqui. Pode repetir a pergunta?", {})
