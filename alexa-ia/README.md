@@ -1,7 +1,8 @@
 # Modo Inteligente (skill da Alexa com IA)
 
-Skill da Alexa em português: a Alexa entende a pergunta, uma IA (Azure OpenAI ou OpenAI) escreve a
-resposta e a Alexa fala. A conversa continua aberta e a IA lembra das últimas trocas.
+Skill da Alexa em português: a Alexa entende a pergunta, uma IA escreve a resposta e a Alexa fala,
+dizendo antes qual IA usou ("Usando o Gemini."). Dá para cadastrar várias IAs: se uma falhar ou ficar
+sem crédito, a skill passa para a seguinte. A conversa continua aberta e a IA lembra das últimas trocas.
 
 ```
 "Alexa, abrir modo inteligente"
@@ -24,7 +25,7 @@ resposta e a Alexa fala. A conversa continua aberta e a IA lembra das últimas t
 | Arquivo | Para que serve |
 |---|---|
 | `lambda/lambda_function.py` | O código da skill |
-| `lambda/config.py` | Chave, endereço da IA e o "jeito de falar" do assistente |
+| `lambda/config.py` | Lista de IAs com chave e endereço, e o "jeito de falar" do assistente |
 | `lambda/requirements.txt` | Dependência da Alexa |
 | `skill-package/interactionModels/custom/pt-BR.json` | As frases que a Alexa entende (gerado por `build_model.py`) |
 | `skill-package/skill.json` | Nome e descrição da skill |
@@ -39,21 +40,29 @@ resposta e a Alexa fala. A conversa continua aberta e a IA lembra das últimas t
    `skill-package/interactionModels/custom/pt-BR.json` → **Save** → **Build skill**.
 4. **Código:** aba **Code** → substitua `lambda_function.py` e `requirements.txt` pelos daqui e crie o
    arquivo `config.py` com o conteúdo daqui.
-5. **Chave da IA:** ainda na aba Code, edite `config.py` e preencha `API_KEY`, `AZURE_ENDPOINT` e
-   `AZURE_DEPLOYMENT` (veja abaixo). **Save** → **Deploy**.
+5. **Chaves das IAs:** ainda na aba Code, edite `config.py` e preencha a `chave` (e o `modelo`) de cada
+   IA que você quer usar. As que ficarem com a chave vazia são ignoradas. **Save** → **Deploy**.
 6. **Testar:** aba **Test** → mude para **Development** → digite ou fale `abrir modo inteligente`.
 
 Com a skill em Development, ela já funciona nas suas caixas Alexa que usam a mesma conta. Não precisa
 publicar na loja.
 
-## Onde pegar os dados do Azure OpenAI
+## Várias IAs, uma depois da outra
 
-1. No portal do Azure, crie um recurso **Azure OpenAI**.
-2. No Azure AI Foundry, implante um modelo rápido (por exemplo `gpt-4o-mini`) e anote o **nome da implantação**.
-3. Em **Chaves e Ponto de Extremidade**, copie a **chave** e o **endpoint**
-   (algo como `https://seu-recurso.openai.azure.com`).
+Em `config.py`, a lista `PROVIDERS` fica na ordem de preferência. A skill tenta a primeira IA com chave;
+se ela recusar (sem crédito, limite estourado, chave errada) ou demorar, tenta a seguinte, tudo dentro
+dos 6,5 segundos. Uma IA que falhou fica 10 minutos de fora para não atrasar as próximas respostas.
 
-Para usar a OpenAI direta, mude `PROVIDER = "openai"` e preencha `API_KEY` e `OPENAI_MODEL`.
+| IA | Custo | Onde pegar a chave |
+|---|---|---|
+| Azure OpenAI | créditos da conta Microsoft | portal do Azure: recurso "Azure OpenAI", implantar um modelo, "Chaves e Ponto de Extremidade" |
+| Google Gemini | tem camada gratuita | Google AI Studio |
+| Groq | tem camada gratuita | painel do Groq |
+| OpenAI | paga por uso | painel da OpenAI (o ChatGPT Plus não inclui) |
+| Claude | paga por uso | painel da Anthropic |
+
+`ANNOUNCE` controla o aviso de qual IA respondeu: `"sempre"`, `"troca"` (só no começo da conversa e
+quando a IA muda) ou `"nunca"`.
 
 ## Cuidado com a chave
 
@@ -63,8 +72,10 @@ Este repositório é público. O `config.py` daqui tem só valores de exemplo: a
 ## Testes
 
 O código foi testado localmente com pedidos falsos da Alexa e um servidor falso no lugar da IA:
-abertura, pergunta, continuação com histórico, pergunta vazia, IA lenta, chave recusada e parar.
-Ainda **não** foi testado no console da Alexa nem com uma chave real do Azure.
+abertura, pergunta, continuação com histórico, aviso de qual IA respondeu, troca para a IA seguinte
+quando a primeira recusa ou demora, todas falhando, nenhuma chave e parar.
+Ainda **não** foi testado no console da Alexa nem com chaves reais: os endereços de cada serviço
+estão em `config.py` e podem precisar de ajuste.
 
 ## Mudar as frases
 

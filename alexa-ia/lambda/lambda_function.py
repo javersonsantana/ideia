@@ -6,6 +6,7 @@ Fluxo: "Alexa, abrir modo inteligente" -> a pessoa pergunta -> a skill manda a p
 import json
 import logging
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -42,22 +43,52 @@ HELP = ("Comece com uma palavra como: me diga, como, por que, qual, quem ou expl
         "Por exemplo: me diga uma receita rápida de bolo. O que você quer saber?")
 
 
-def ask_ai(messages):
-    """Manda a conversa para a IA e devolve o texto da resposta."""
+def call_provider(prov, messages, timeout):
+    """Manda a conversa para uma IA e devolve o texto da resposta."""
     body = {"messages": messages, "max_tokens": config.MAX_TOKENS, "temperature": 0.6}
-    if config.PROVIDER == "azure":
-        url = (f"{config.AZURE_ENDPOINT.rstrip('/')}/openai/deployments/{config.AZURE_DEPLOYMENT}"
-               f"/chat/completions?api-version={config.AZURE_API_VERSION}")
-        headers = {"api-key": config.API_KEY}
+    base = prov["endereco"].rstrip("/")
+    if prov["tipo"] == "azure":
+        url = f"{base}/openai/deployments/{prov['modelo']}/chat/completions?api-version={prov['versao']}"
+        headers = {"api-key": prov["chave"]}
     else:
-        url = f"{config.OPENAI_BASE_URL.rstrip('/')}/chat/completions"
-        headers = {"Authorization": "Bearer " + config.API_KEY}
-        body["model"] = config.OPENAI_MODEL
+        url = f"{base}/chat/completions"
+        headers = {"Authorization": "Bearer " + prov["chave"]}
+        body["model"] = prov["modelo"]
     headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=headers)
-    with urllib.request.urlopen(req, timeout=config.TIMEOUT_SECONDS) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         data = json.loads(r.read().decode("utf-8"))
     return (data["choices"][0]["message"].get("content") or "").strip()
+
+
+# IA -> até quando ela fica de fora depois de falhar (vale enquanto a skill estiver "quente").
+_resting = {}
+
+
+def ask_ai(messages):
+    """Tenta as IAs da lista em ordem. Devolve (resposta, nome da IA) ou (None, None)."""
+    active = [p for p in config.PROVIDERS if p.get("chave")]
+    now = time.time()
+    ready = [p for p in active if _resting.get(p["nome"], 0) <= now] or active   # se todas falharam, tenta de novo
+    deadline = now + config.TIMEOUT_SECONDS
+    for n, prov in enumerate(ready):
+        left = deadline - time.time()
+        if left < 1:
+            break
+        last = n == len(ready) - 1
+        # quem não é a última IA não pode gastar todo o tempo: precisa sobrar para a próxima
+        timeout = left if last else max(1.0, left * 0.6)
+        try:
+            reply = call_provider(prov, messages, timeout)
+            if reply:
+                return reply, prov["nome"]
+            log.warning("%s devolveu resposta vazia", prov["nome"])
+        except urllib.error.HTTPError as e:
+            log.error("%s recusou: %s %s", prov["nome"], e.code, e.read()[:300])
+        except Exception as e:   # tempo esgotado ou sem conexão
+            log.error("%s não respondeu: %r", prov["nome"], e)
+        _resting[prov["nome"]] = time.time() + config.COOLDOWN_SECONDS
+    return None, None
 
 
 def for_speech(text):
@@ -74,23 +105,22 @@ def answer(handler_input, question):
     """Responde uma pergunta guardando o histórico da conversa na sessão."""
     session = handler_input.attributes_manager.session_attributes
     history = session.get("history", [])
-    messages = [{"role": "system", "content": config.SYSTEM_PROMPT}, *history, {"role": "user", "content": question}]
-    try:
-        reply = ask_ai(messages)
-    except urllib.error.HTTPError as e:
-        log.error("IA recusou: %s %s", e.code, e.read()[:300])
-        speech = ("A inteligência artificial recusou o pedido. "
-                  "Confira a chave e o endereço no arquivo de configuração da skill.")
+    if not any(p.get("chave") for p in config.PROVIDERS):
+        speech = "Ainda não tem nenhuma inteligência artificial configurada. Coloque uma chave no arquivo de configuração da skill."
         return handler_input.response_builder.speak(speech).set_should_end_session(True).response
-    except Exception as e:   # tempo esgotado ou sem conexão
-        log.error("IA não respondeu: %r", e)
-        speech = "Demorei demais para pensar nessa. Pode perguntar de novo?"
-        return handler_input.response_builder.speak(speech).ask(REPROMPT).response
+    messages = [{"role": "system", "content": config.SYSTEM_PROMPT}, *history, {"role": "user", "content": question}]
+    reply, name = ask_ai(messages)
     if not reply:
-        reply = "Não consegui formular uma resposta para isso. Pode perguntar de outro jeito?"
+        speech = "Nenhuma inteligência artificial conseguiu responder agora. Pode perguntar de novo?"
+        return handler_input.response_builder.speak(speech).ask(REPROMPT).response
     history += [{"role": "user", "content": question}, {"role": "assistant", "content": reply}]
     session["history"] = history[-2 * config.HISTORY_TURNS:]
-    return handler_input.response_builder.speak(for_speech(reply)).ask(REPROMPT).response
+    # diz qual IA respondeu: sempre, só quando muda, ou nunca
+    intro = ""
+    if config.ANNOUNCE == "sempre" or (config.ANNOUNCE == "troca" and session.get("ia") != name):
+        intro = f"Usando {name}. "
+    session["ia"] = name
+    return handler_input.response_builder.speak(intro + for_speech(reply)).ask(REPROMPT).response
 
 
 class LaunchHandler(AbstractRequestHandler):

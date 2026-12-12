@@ -1,29 +1,68 @@
-"""Configuração da IA que responde pela Alexa.
+"""Configuração das IAs que respondem pela Alexa.
 
 ATENÇÃO: este arquivo no GitHub fica só com os valores de exemplo abaixo.
-A chave verdadeira você cola apenas no editor de código do console da Alexa
-(aba "Code"). Nunca salve a chave real em um repositório público.
+As chaves verdadeiras você cola apenas no editor de código do console da Alexa
+(aba "Code"). Nunca salve uma chave real em um repositório público.
 """
 
-# "azure"  -> Azure OpenAI (usa os créditos do Azure)
-# "openai" -> OpenAI ou qualquer serviço compatível com a API da OpenAI
-PROVIDER = "azure"
+# Lista de IAs, na ordem de preferência. A skill tenta a primeira; se ela falhar
+# (sem crédito, limite estourado, chave errada, demorou demais), passa para a seguinte.
+# Uma IA com a chave vazia ("") é ignorada, então deixe vazias as que você não usa.
+#
+#   nome   -> como a Alexa fala o nome da IA ("Usando o Gemini.")
+#   tipo   -> "azure" (Azure OpenAI) ou "openai" (OpenAI e serviços compatíveis)
+#   chave  -> a chave de API
+#   modelo -> o nome do modelo, como aparece no painel do serviço
+PROVIDERS = [
+    {   # Azure OpenAI: usa os créditos da conta Microsoft
+        "nome": "o GPT da Microsoft",
+        "tipo": "azure",
+        "chave": "",
+        "endereco": "https://SEU-RECURSO.openai.azure.com",   # em "Chaves e Ponto de Extremidade"
+        "modelo": "gpt-4o-mini",                               # o nome da IMPLANTAÇÃO que você criou
+        "versao": "2024-10-21",
+    },
+    {   # Google Gemini: tem camada gratuita (chave no Google AI Studio)
+        "nome": "o Gemini",
+        "tipo": "openai",
+        "chave": "",
+        "endereco": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "modelo": "NOME_DO_MODELO",   # escolha um modelo rápido ("flash") da lista do AI Studio
+    },
+    {   # Groq: tem camada gratuita e é bem rápido
+        "nome": "o Groq",
+        "tipo": "openai",
+        "chave": "",
+        "endereco": "https://api.groq.com/openai/v1",
+        "modelo": "NOME_DO_MODELO",   # escolha um da lista do painel do Groq
+    },
+    {   # OpenAI direta: paga por uso (a assinatura do ChatGPT Plus não inclui)
+        "nome": "o GPT da OpenAI",
+        "tipo": "openai",
+        "chave": "",
+        "endereco": "https://api.openai.com/v1",
+        "modelo": "gpt-4o-mini",
+    },
+    {   # Claude: paga por uso, pelo endereço compatível com a API da OpenAI
+        "nome": "o Claude",
+        "tipo": "openai",
+        "chave": "",
+        "endereco": "https://api.anthropic.com/v1",
+        "modelo": "NOME_DO_MODELO",   # escolha um modelo rápido ("haiku") da lista da Anthropic
+    },
+]
 
-API_KEY = "COLE_SUA_CHAVE_AQUI"
+# Quando a Alexa diz qual IA está usando, antes da resposta:
+#   "sempre" -> em toda resposta
+#   "troca"  -> na primeira resposta da conversa e sempre que a IA mudar
+#   "nunca"  -> não diz
+ANNOUNCE = "sempre"
 
-# --- Azure OpenAI ---
-# Endereço do recurso, como aparece em "Chaves e Ponto de Extremidade".
-AZURE_ENDPOINT = "https://SEU-RECURSO.openai.azure.com"
-# Nome que você deu à implantação do modelo (não é o nome do modelo).
-AZURE_DEPLOYMENT = "gpt-4o-mini"
-AZURE_API_VERSION = "2024-10-21"
-
-# --- OpenAI ou compatível (só usado se PROVIDER = "openai") ---
-OPENAI_BASE_URL = "https://api.openai.com/v1"
-OPENAI_MODEL = "gpt-4o-mini"
-
-# A Alexa desiste se a skill demorar mais de 8 segundos, então a IA tem menos que isso.
+# A Alexa desiste se a skill demorar mais de 8 segundos. Este é o tempo total para
+# tentar todas as IAs da lista, uma depois da outra.
 TIMEOUT_SECONDS = 6.5
+# Depois de uma falha, a IA fica de fora por este tempo, para não atrasar as próximas respostas.
+COOLDOWN_SECONDS = 600
 # Respostas curtas são mais rápidas e mais agradáveis de ouvir.
 MAX_TOKENS = 220
 # Quantas trocas anteriores da conversa a IA lembra dentro da mesma sessão.
